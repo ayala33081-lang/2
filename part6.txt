@@ -1,0 +1,279 @@
+פרק ו-שפת C
+אילה דייטש
+עמוד 303-306
+
+struct Word* createWord(char* word, char* explanation) {
+	struct Word* newWord = (struct Word*)malloc(sizeof(struct Word));
+	if (newWord == NULL) return NULL;
+	newWord->word = strdup(word);
+	newWord->explanation = strdup(explanation);
+	newWord->countSearch = 0;
+	newWord->sl = Low;
+	return newWord;
+}
+
+void printWord(struct Word* word) {
+	puts(word->word);
+	puts(word->explanation);
+}
+
+void freeWord(struct Word* word) {
+	free(word->word);
+	free(word->explanation);
+	free(word);
+}
+
+void visit(struct Word* word) {
+	word->countSearch += 1;
+	if (word->countSearch <= 50 && word->countSearch >10)
+		word->sl = Middle;
+	else if (word->countSearch > 50)
+		word->sl = High;
+}
+
+struct Dictionary* createDictionary() {
+	struct Dictionary* newDictionary = (struct Dictionary*)malloc(sizeof(struct Dictionary));
+	if (newDictionary == NULL) return NULL;
+
+	newDictionary->countWords = 0;
+	newDictionary->arrW = NULL;
+
+	return newDictionary;
+}
+
+void addWordToDictionary(struct Dictionary* dic, struct Word* word) {
+
+    int newCount = dic->countWords + 1;
+    struct Word** tempArr = (struct Word**)realloc(dic->arrW, newCount * sizeof(struct Word*));
+
+    if (tempArr == NULL) {
+        return;
+    }
+
+    dic->arrW = tempArr;
+    dic->countWords = newCount;
+
+    int insertPos = 0;
+    while (insertPos < dic->countWords - 1 && strcmp(dic->arrW[insertPos]->word, word->word) < 0) {
+        insertPos++;
+    }
+
+    for (int j = dic->countWords - 1; j > insertPos; j--) {
+        dic->arrW[j] = dic->arrW[j - 1];
+    }
+
+    dic->arrW[insertPos] = word;
+}
+
+void printDictionary(struct Dictionary* dic, enum SearchLevel sl) {
+	for (int i = 0; i < dic->countWords; i++)
+	{
+		if (dic->arrW[i]->sl== sl)
+			printWord(dic->arrW[i]);
+	}
+}
+char* searchWord(struct Dictionary* dic, char* word) {
+	int s = 0, e = dic->countWords - 1;
+	while (s<=e) {
+		int mid = (s + e) / 2;
+		if (strcmp(dic->arrW[mid]->word, word) == 0){
+			
+			visit(dic->arrW[mid]);
+			return  strdup(dic->arrW[mid]->explanation);
+		}
+		if (strcmp(dic->arrW[mid]->word, word) < 0) {
+			s = mid+1;
+		}
+		else {
+			e = mid-1;
+		}
+	}
+	return NULL;
+}
+
+void freeDictionary(struct Dictionary* dic) {
+	for (int i = 0; i < dic->countWords; i++)
+	{
+		freeWord(dic->arrW[i]);
+	}
+	free(dic->arrW);
+	free(dic);
+}
+עמוד 318 תרגיל 13:
+
+void printReversList(PNode phead) {
+	if (phead == NULL)
+		return;
+	printReversList(phead->next);
+	printf("% d" , (*phead)->key);
+}
+
+עמוד 319 תרגיל 14:
+
+Node* indexCommon(Node L1, Node L2) {
+    if (L1 == NULL || L2 == NULL) return NULL;
+
+    int countL1 = 0, countL2 = 0;
+    Node headL1 = L1; 
+    Node headL2 = L2;
+
+    while (headL1 != NULL) {
+        countL1++;
+        headL1 = headL1->next;
+    }
+    while (headL2 != NULL) {
+        countL2++;
+        headL2 = headL2->next;
+    }
+
+    headL1 = L1;
+    headL2 = L2;
+
+    if (countL1 > countL2) {
+        for (int i = 0; i < countL1 - countL2; i++)
+            headL1 = headL1->next;
+    }
+    else {
+        for (int i = 0; i < countL2 - countL1; i++)
+            headL2 = headL2->next;
+    }
+
+    while (headL1 != headL2) {
+        headL1 = headL1->next;
+        headL2 = headL2->next;
+    }
+
+    return headL1;
+}
+
+עמוד 320 תרגיל 6:
+א-
+void makeListTocircle(Node* node) {
+    if (node == NULL) {
+        return;
+    }
+    Node* tempNode = node;
+    while (tempNode->next != NULL) {
+        tempNode = tempNode->next;
+    }
+    tempNode->next = node;
+}
+
+ב-
+
+void makeCircleToList(Node* node) {
+    if (node == NULL) {
+        return;
+    }
+    Node* tempNode = node;
+    while (tempNode->next != node) {
+        tempNode = tempNode->next;
+    }
+    tempNode->next = NULL;
+}
+
+עמוד 321:
+
+		NODE* createNode() {
+    int x;
+    scanf("%d", &x);
+    if (x < 0) return NULL; 
+
+    NODE* head = (NODE*)malloc(sizeof(NODE));
+    if (head == NULL) return NULL;
+
+    NODE* pNode = head;
+
+    while (x >= 0) {
+        pNode->key = x;
+        scanf("%d", &x); 
+
+        if (x >= 0) {
+            pNode->next = (NODE*)malloc(sizeof(NODE));
+            if (pNode->next == NULL) return head;
+            pNode = pNode->next;
+        }
+        else {
+            pNode->next = NULL;
+        }
+    }
+    return head;
+}
+NODE* delete_min(NODE* head) {
+    if (head == NULL) return NULL;
+    if (head->next == NULL) {
+        free(head);
+        return NULL;
+    }
+
+    NODE* pMinNode= head;
+    NODE* pMinNodePrev= head;
+    NODE* pNode=head;
+    int min = head->key;
+    while (pNode->next != NULL) {
+        if (pNode->next->key < min) {
+            min = pNode->next->key;
+            pMinNode = pNode->next;
+            pMinNodePrev = pNode;
+        }
+        pNode = pNode->next;
+    }
+    if (pMinNode == head) {
+        NODE* temp = head;
+        head = head->next;
+        free(temp);
+        return head;
+    }
+    
+   
+    NODE* temp = pMinNodePrev->next;
+    pMinNodePrev->next = pMinNodePrev->next->next;
+    free(temp);
+    return head;
+}
+תרגילי מעקב עמודים 113-117
+313-314
+size = 21
+size = 4
+size = 36
+zipi 
+hila
+yuval
+hila
+hila
+aania
+Kila
+Mania
+
+315-317
+א
+GeeksQuiz
+ב:4
+ג:2
+ד::3
+ה:3
+עמוד 324
+א: הפונקציה מקבלת מצביע לראש רשימת מקושרת של שלמים, ומחזירה מצביע לראש רשימת מקושרת הפוכה. היא הופכת את סדר האיברים ברשימה המקושרת.
+ב:
+89 → 65 → 56 → 34 → 98 → 6 → 4 → 8 → NULL
+new_head יצביע על 89.
+עמוד 325-326
+I: res = 45 > 12 > NULL
+II: הפונקצי  מקבלת שתי רשימות מקושרות של מספרים שלמים ממוינים בסדר יורד ומזירה רשימה אחת מקושרת של איברים בסדר יורד מורכבים מהאיברים המשותפים של שני הרשימות שקבלה.
+מעקב עמודים 307 308:
+מספר	תשובה
+(1)	(Car**)malloc((n1+n2) * sizeof(Car*))
+(2)	(Car*)malloc(sizeof(Car))
+(3)	i < n1 && j < n2
+(4)	*C[k++] = A[i++]
+(5)	*C[k++] = B[j++]
+(6)	i < n1
+(7)	j < n2
+
+מעקב עמוד 309
+מספר	תשובה
+(1)	++size * sizeof(Student)
+(2)	A[i]
+(3)	pArr != NULL
+(4)	pArr[size-1].grade
+(5)	return pArr;

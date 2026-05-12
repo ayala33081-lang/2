@@ -1,0 +1,440 @@
+ אילה דייטש-פרק ז' כתיבה תרגילי
+  2 תרגיל -363 עמוד
+ 
+#include <stdio.h> 
+#include <stdlib.h> 
+#include <string.h> 
+ 
+#define N 5 
+#define ROW 3 
+#define COL 10 
+ 
+void* memcopy(void* dest, const void* src, int n) { 
+    char* d = (char*)dest; 
+    const char* s = (const char*)src; 
+    for (int i = 0; i < n; i++) { 
+        d[i] = s[i]; 
+    } 
+    return dest; 
+} 
+ 
+int main() {  
+    int x = 5; 
+    int y; 
+    printf("Int copy: %d\n", *(int*)memcopy(&y, &x, sizeof(x))); 
+ 
+    double arrA[] = { 1.2, 2.3, 3.4, 4.5, 5.6 }; 
+    double arrB[N]; 
+    memcopy(arrB, arrA, sizeof(arrA)); 
+    printf("Double array: "); 
+    for (int i = 0; i < N; i++) { 
+        printf("%.2f ", arrB[i]); 
+    } 
+    printf("\n"); 
+ 
+    char* s1 = "hello world"; 
+    char* s2 = (char*)malloc(strlen(s1) + 1); 
+    if (s2 == NULL) exit(1); 
+    printf("String copy: %s\n", (char*)memcopy(s2, s1, strlen(s1) + 1)); 
+    free(s2); 
+ 
+    char charArrA[ROW][COL] = { "apple", "banana", "orange" }; 
+    char charArrB[ROW][COL]; 
+     
+    memcopy(charArrB, charArrA, sizeof(charArrA)); 
+     
+    printf("Matrix copy:\n"); 
+    for (int i = 0; i < ROW; i++) { 
+        printf("%s\n", charArrB[i]);  
+    } 
+ 
+    return 0; 
+}  3 תרגיל  -363 עמוד
+ 
+#include <stdio.h> 
+#include <string.h> 
+ 
+typedef enum { 
+    false = 0, 
+    true = 1 
+} Boolean; 
+ 
+typedef struct { 
+    int x; 
+    double y; 
+} Point; 
+ 
+ 
+Boolean equalInt(const void* a, const void* b) { 
+    return *(int*)a == *(int*)b; 
+} 
+ 
+Boolean equalChar(const void* a, const void* b) { 
+    return strcmp(*(char**)a, *(char**)b) == 0; 
+} 
+ 
+Boolean equalPoint(const void* a, const void* b) { 
+    return ((Point*)a)->x == ((Point*)b)->x && ((Point*)a)->y == 
+((Point*)b)->y; 
+} 
+ 
+ 
+int search(void* arr, int arrsize, int elntsize, void* value, 
+Boolean(*equal)(const void*, const void*)) { 
+    for (int i = 0; i < arrsize; i++) { 
+        if (equal((char*)arr + (elntsize * i), value) == true) 
+            return i; 
+    } 
+    return -1; 
+} 
+ 
+int main() { 
+    int arrInt[] = { 1, 2, 3, 4, 5, 6 }; 
+    int x = 5; 
+    printf("Int index: %d\n", search(arrInt, sizeof(arrInt) / sizeof(int), 
+sizeof(int), &x, equalInt)); 
+ 
+    char* arrChar[] = { "orange", "banana", "apple" }; 
+    char* c = "apple";  
+    printf("String index: %d\n", search(arrChar, sizeof(arrChar) / 
+sizeof(char*), sizeof(char*), &c, equalChar)); 
+ 
+    Point arrPoint[] = { {1, 2.3}, {2, 3.4}, {4, 6.7}, {8, 7.543} }; 
+    Point p = { 8, 7.543 }; 
+    printf("Point index: %d\n", search(arrPoint, sizeof(arrPoint) / 
+sizeof(Point), sizeof(Point), &p, equalPoint)); 
+ 
+    return 0; 
+} 
+  4 תרגיל  -364 עמוד
+ 
+#include <stdio.h> 
+#include <string.h> 
+#include <ctype.h> 
+  א סעיף /
+/
+ 
+int getItemByIndexInt(void *arr,int i){ 
+    return ((int*)arr)[i]; 
+} 
+int getItemByIndexStudentMark(void* arr, int i) { 
+    return ((student*)arr)[i].mark; 
+} 
+int getItemByIndexStudentAge(void* arr, int i) { 
+    return ((student*)arr)[i].age; 
+} 
+int getItemByIndexString(void* arr, int i) { 
+    char* s = (char*)arr; 
+    if (isdigit(s[i])) { 
+        return s[i] - '0'; 
+    } 
+    return 0; 
+} 
+  ב סעיף /
+/
+ 
+double averageArr(void* arr, int n, int (*func)(void*, int)) { 
+    if (n <= 0) return 0; 
+    double sum = 0; 
+    for (int i = 0; i < n; i++) 
+    { 
+        sum += func(arr, i); 
+    } 
+    return sum/n; 
+} 
+  ג סעיף /
+/
+ 
+int main() { 
+    //... 
+    printf("%.2f\n", averageArr(arr,sizeof(arr)/ sizeof(*arr), 
+getItemByIndexInt)); 
+    printf("%.2f\n", averageArr(str, strlen(str), getItemByIndexString)); 
+    printf("%.2f\n", averageArr(studArr, sizeof(studArr) / 
+sizeof(*studArr), getItemByIndexStudentMark)); 
+    printf("%.2f\n", averageArr(studArr, sizeof(studArr) / 
+sizeof(*studArr), getItemByIndexStudentAge)); 
+ 
+    return 0; 
+}  373-375 עמוד
+  שלב א -2 תרגיל
+ 
+adt.h 
+#ifndef ADT_H 
+#define ADT_H 
+ 
+typedef struct { 
+ int* arr; 
+ size_t arrLength; 
+ size_t arrFull; 
+}DynamicArray; 
+void initArray(DynamicArray* a, size_t initialSize); 
+void insertArray(DynamicArray* a,int element); 
+void printArray(const DynamicArray* a); 
+void freeArray(DynamicArray* a); 
+ 
+endif # 
+adt.c 
+#include "adt.h" 
+#include "stdlib.h" 
+#include "stdio.h" 
+ 
+ 
+ 
+ 
+void initArray(DynamicArray* a, size_t initialSize) { 
+ a->arr = (int*)malloc(initialSize*sizeof(int)); 
+ a->arrLength = initialSize; 
+ a->arrFull = 0; 
+} 
+void insertArray(DynamicArray* a, int element) { 
+ 
+ a->arrFull++; 
+ if (a->arrFull > a->arrLength) { 
+  a->arr = (int*)realloc(a->arr,a->arrFull*2 *sizeof(int)); 
+  if (a->arr == NULL){ 
+   printf("error"); 
+   exit(1); 
+  } 
+ 
+  a->arrLength *= 2; 
+ } 
+ a->arr[(a->arrFull)-1] = element; 
+} 
+ 
+void insertArray(DynamicArray* a, int element) { 
+    if (a->arrFull >= a->arrLength) { 
+        size_t newSize = a->arrLength * 2; 
+        int* temp = (int*)realloc(a->arr, newSize * sizeof(int)); 
+ 
+        if (temp == NULL) { 
+            printf("Error: Memory allocation failed\n"); 
+            exit(1); 
+        } 
+ 
+        a->arr = temp; 
+        a->arrLength = newSize; 
+    } 
+ 
+    a->arr[a->arrFull] = element; 
+    a->arrFull++; 
+} 
+void printArray(const DynamicArray* a) { 
+ if (a->arrFull == 0) { 
+  printf("arr is empty!!"); 
+  return; 
+ } 
+ for (int i = 0; i < a->arrFull; i++) 
+ { 
+  printf("%d ", a->arr[i]); 
+ } 
+ 
+} 
+void freeArray(DynamicArray* a) { 
+ free(a->arr); 
+ a->arrFull = 0; 
+ a->arrLength = 0; 
+} 
+part7.c 
+ 
+#include "adt.h" 
+#include <stdio.h> 
+ 
+int main() 
+{ 
+ DynamicArray myAdt; 
+ initArray(&myAdt,2); 
+ int e; 
+ scanf("%d", &e); 
+ while (e) { 
+  insertArray(&myAdt, e); 
+  scanf("%d", &e); 
+ } 
+ printArray(&myAdt); 
+ freeArray(&myAdt); 
+ 
+ return 0; 
+} 
+  שלב ב' 2 תרגיל
+ 
+DynamicArray.h 
+#include "stdio.h" 
+#ifndef DYNAMICARRAY_H 
+#define DYNAMICARRAY_H 
+#include "PrintFunctions.h" 
+ 
+ 
+typedef struct { 
+ void* arr; 
+ size_t arrLength; 
+ size_t sithOfElement; 
+ size_t arrFull; 
+}DynamicArray; 
+ 
+void initArray(DynamicArray* a, size_t initialSize,size_t elementSize); 
+void insertArray(DynamicArray* a, void* element); 
+void printArray(const DynamicArray* a,void(*printFunc)(const void* 
+element)); 
+void freeArray(DynamicArray* a); 
+ 
+#endif  
+ 
+PrintFunctions.h 
+#include "stdio.h" 
+#ifndef PRINTFUNCTIONS_h 
+#define PRINTFUNCTIONS_h 
+ 
+typedef struct { 
+ int age; 
+ int id; 
+}Student; 
+ 
+void printInt(void* item); 
+void printFloat(void* item); 
+void printStudent(void* item); 
+#endif 
+ 
+ 
+DynamicArray.c 
+#include "DynamicArray.h" 
+#include "string.h" 
+#include "stdlib.h" 
+#include "stdio.h" 
+ 
+ 
+void initArray(DynamicArray* a, size_t initialSize, size_t elementSize){ 
+ a->arr = malloc(initialSize*elementSize); 
+ if (a->arr == NULL) { exit(1); } 
+ a->arrLength = initialSize; 
+ a->sithOfElement = elementSize; 
+ a->arrFull = 0; 
+} 
+ 
+void insertArray(DynamicArray* a, void* element) { 
+ if (a->arrFull >= a->arrLength) { 
+  size_t newSize = a->arrLength * 2; 
+  void* temp = realloc(a->arr, newSize * a->sithOfElement); 
+  if (temp == NULL) { printf("error"); exit(1); } 
+  a->arr = temp; 
+  a->arrLength = newSize; 
+ } 
+ 
+ char* dest = (char*)a->arr + (a->arrFull * a->sithOfElement); 
+ memcpy(dest, element, a->sithOfElement); 
+ 
+ a->arrFull++; 
+} 
+ 
+ 
+ void printArray(const DynamicArray* a, void(*printFunc)(const void* 
+element)) { 
+ if (a->arrFull == 0) { 
+  printf("arr is empty!!\n"); 
+  return; 
+ } 
+ for (int i = 0; i < a->arrFull; i++) { 
+  void* currentElement = (char*)a->arr + (i * a
+>sithOfElement); 
+  printFunc(currentElement);  
+  printf(" "); 
+ } 
+ printf("\n"); 
+} 
+void freeArray(DynamicArray* a) { 
+ free(a->arr); 
+ a->arrFull = 0; 
+ a->arrLength = 0; 
+} 
+ 
+PrintFunctions.c 
+#include "PrintFunctions.h" 
+ 
+void printInt(void* item) { 
+ printf("%d", *(int*)item);  
+} 
+ 
+void printFloat(void* item) { 
+ printf("%.2f", *(float*)item);  
+} 
+ 
+void printStudent(void* item) { 
+ Student* temp = (Student*)item; 
+ printf("ID: %d, Age: %d", temp->id, temp->age); 
+} 
+part7_B.c 
+ 
+#include "DynamicArray.h" 
+#include <stdio.h> 
+ 
+int main() 
+{ 
+ DynamicArray adtInt; 
+ initArray(&adtInt, 2,sizeof(int)); 
+ int eIny; 
+ scanf("%d", &eIny); 
+ while (eIny) { 
+  insertArray(&adtInt, &eIny); 
+  scanf("%d", &eIny); 
+ } 
+ printArray(&adtInt,printInt); 
+ freeArray(&adtInt); 
+ 
+ DynamicArray adtFloat; 
+ initArray(&adtFloat, 2, sizeof(float)); 
+ float eFloat; 
+ scanf("%f", &eFloat); 
+ while (eFloat) { 
+  insertArray(&adtFloat, &eFloat); 
+  scanf("%f", &eFloat); 
+ } 
+ printArray(&adtFloat, printFloat); 
+ freeArray(&adtFloat); 
+ 
+ DynamicArray adtStudent; 
+ initArray(&adtStudent, 2, sizeof(Student)); 
+ Student eStudent; 
+ 
+ printf("Enter Student ID (0 to stop): "); 
+ scanf("%d", &eStudent.id); 
+ 
+ while (eStudent.id != 0) {  
+  printf("Enter Age: "); 
+  scanf("%d", &eStudent.age); 
+ 
+  insertArray(&adtStudent, &eStudent); 
+ 
+  printf("Enter next Student ID (0 to stop): "); 
+  scanf("%d", &eStudent.id);  
+ } 
+ 
+ printArray(&adtStudent, printStudent);  
+ freeArray(&adtStudent);  
+}  השלמה תרגילי
+  4 תרגיל  -364 עמוד
+ 
+(1)   strcmp(((ptr_student)p)->id, ((ptr_student)q)->id); 
+!strcmp(a[mid].id, id) (2) 
+(3)  strcmp(a[mid].id, id) > 0 
+(4)    (ptr_student)malloc(size * sizeof(student)) 
+(5)     sizeof(*stud_arr_a),comparator_id 
+(6)   strcmp(stud_arr_a[i].id, stud_arr_b[j].id) == 0 
+(7)   temp[k].id, stud_arr_a[i].id 
+(8)  (stud_arr_a[i].mark + stud_arr_b[j].mark) / 2 
+(9)   strcmp(stud_arr_a[i].id, stud_arr_b[j].id) < 0 
+(10)  (ptr_student)realloc(temp, k * sizeof(student))  
+(11) k, sizeof(student), comparator_mark 
+  מעקב רגילי 
+ת 1 תרגיל -376 עמוד
+  . 14 : חוז
+ר הדרך
+:
+2
+3תרגיל
+תרגיל
+
+376
+.ה
+
+377ב.
+עמוד
+עמוד
